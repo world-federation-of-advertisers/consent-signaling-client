@@ -33,6 +33,7 @@ import org.wfanet.measurement.common.crypto.SigningKeyHandle
 import org.wfanet.measurement.common.crypto.validate
 import org.wfanet.measurement.common.crypto.verifySignature
 import org.wfanet.measurement.common.pack
+import org.wfanet.measurement.consent.client.common.computeRequisitionFingerprint as computeCommonRequisitionFingerprint
 import org.wfanet.measurement.consent.client.common.decryptMessage
 import org.wfanet.measurement.consent.client.common.encryptMessage
 import org.wfanet.measurement.consent.client.common.serializeAndSign
@@ -48,11 +49,18 @@ data class Requisition(
 )
 
 /** Computes the "requisition fingerprint" for a requisition. */
+@Deprecated(
+  "Use the common implementation",
+  ReplaceWith(
+    "computeRequisitionFingerprint(serializedMeasurementSpec, requisitionSpecHash)",
+    "org.wfanet.measurement.consent.client.common.computeRequisitionFingerprint",
+  ),
+)
 fun computeRequisitionFingerprint(
   serializedMeasurementSpec: ByteString,
   requisitionSpecHash: ByteString,
 ): ByteString {
-  return Hashing.hashSha256(serializedMeasurementSpec.concat(requisitionSpecHash))
+  return computeCommonRequisitionFingerprint(serializedMeasurementSpec, requisitionSpecHash)
 }
 
 /**
