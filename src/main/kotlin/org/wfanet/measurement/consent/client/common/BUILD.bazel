@@ -18,6 +18,16 @@ kt_jvm_library(
 )
 
 kt_jvm_library(
+    name = "requisition_fingerprints",
+    srcs = ["RequisitionFingerprints.kt"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@wfa_common_jvm//imports/java/com/google/protobuf",
+        "@wfa_common_jvm//src/main/kotlin/org/wfanet/measurement/common/crypto:hashing",
+    ],
+)
+
+kt_jvm_library(
     name = "signing",
     srcs = ["Signing.kt"],
     deps = [

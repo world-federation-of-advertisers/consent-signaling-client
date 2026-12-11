@@ -35,6 +35,7 @@ import org.wfanet.measurement.common.crypto.validate
 import org.wfanet.measurement.common.pack
 import org.wfanet.measurement.consent.client.common.NonceMismatchException
 import org.wfanet.measurement.consent.client.common.PublicKeyMismatchException
+import org.wfanet.measurement.consent.client.common.computeRequisitionFingerprint as computeCommonRequisitionFingerprint
 import org.wfanet.measurement.consent.client.common.decryptMessage
 import org.wfanet.measurement.consent.client.common.encryptMessage
 import org.wfanet.measurement.consent.client.common.serializeAndSign
@@ -43,10 +44,9 @@ import org.wfanet.measurement.consent.client.common.verifySignedMessage
 
 /** Computes the "requisition fingerprint" for [requisition]. */
 fun computeRequisitionFingerprint(requisition: Requisition): ByteString {
-  return Hashing.hashSha256(
-    requisition.measurementSpec.message.value.concat(
-      Hashing.hashSha256(requisition.encryptedRequisitionSpec.ciphertext)
-    )
+  return computeCommonRequisitionFingerprint(
+    requisition.measurementSpec.message.value,
+    Hashing.hashSha256(requisition.encryptedRequisitionSpec.ciphertext),
   )
 }
 
