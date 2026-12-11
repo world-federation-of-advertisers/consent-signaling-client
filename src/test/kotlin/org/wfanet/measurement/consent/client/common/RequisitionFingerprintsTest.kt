@@ -20,6 +20,7 @@ import com.google.protobuf.kotlin.toByteStringUtf8
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import org.wfanet.measurement.common.HexString
 import org.wfanet.measurement.common.crypto.Hashing
 
 @RunWith(JUnit4::class)
@@ -46,9 +47,33 @@ class RequisitionFingerprintsTest {
     assertThat(otherFingerprint).isNotEqualTo(fingerprint)
   }
 
+  @Test
+  fun `computeRequisitionFingerprint returns the expected fingerprint for fixed spec bytes`() {
+    val requisitionSpecHash: ByteString =
+      Hashing.hashSha256(KNOWN_SERIALIZED_REQUISITION_SPEC.bytes)
+
+    val fingerprint: ByteString =
+      computeRequisitionFingerprint(KNOWN_SERIALIZED_MEASUREMENT_SPEC.bytes, requisitionSpecHash)
+
+    assertThat(requisitionSpecHash).isEqualTo(KNOWN_REQUISITION_SPEC_HASH.bytes)
+    assertThat(fingerprint).isEqualTo(KNOWN_FINGERPRINT.bytes)
+  }
+
   companion object {
     private val SERIALIZED_MEASUREMENT_SPEC: ByteString = "MeasurementSpec".toByteStringUtf8()
     private val REQUISITION_SPEC_HASH: ByteString =
       Hashing.hashSha256("RequisitionSpec".toByteStringUtf8())
+
+    /**
+     * Fixed spec bytes with their expected hashes, so that any implementation can check that it
+     * computes the same fingerprint. The function does not parse the specs, so any bytes will do.
+     */
+    private val KNOWN_SERIALIZED_MEASUREMENT_SPEC =
+      HexString("0A2012000000000000000000000000000000000000000000000000000000000000002A0408011001")
+    private val KNOWN_SERIALIZED_REQUISITION_SPEC = HexString("0A0F0A0D64617461536F75726365732F31")
+    private val KNOWN_REQUISITION_SPEC_HASH =
+      HexString("5E336E66FA6EFAD0661D9227D73A0FCFCD98114AF0200E5BDA1B63D7673743B3")
+    private val KNOWN_FINGERPRINT =
+      HexString("82A9F685F99DD46F358C9B93FA5A0EE24EC141945C389516C27A991E80600AE6")
   }
 }
